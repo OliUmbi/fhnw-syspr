@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>syspr — System Programming Summary</title>
+<style>
+  :root{
+    --bg:#ffffff; --bg-soft:#f6f8fa; --ink:#1f2328; --muted:#656d76;
+    --line:#d0d7de; --line-soft:#eaeef2; --accent:#0969da;
+    --accent-soft:#eef6ff; --green:#1a7f37; --green-soft:#eaf7ee;
+    --amber:#9a6700; --amber-soft:#fff8e6; --red:#cf222e; --red-soft:#ffefed;
+    --code-bg:#f6f8fa; --code-ink:#24292f;
+    --tok-com:#6e7781; --tok-str:#0a3069; --tok-key:#cf222e;
+    --tok-type:#953800; --tok-fn:#8250df; --tok-num:#0550ae;
+    --tok-pre:#116329; --tok-const:#0550ae;
+    --radius:8px; color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0d1117; --bg-soft:#161b22; --ink:#e6edf3; --muted:#8b949e;
+      --line:#30363d; --line-soft:#21262d; --accent:#58a6ff;
+      --accent-soft:#0d2740; --green:#3fb950; --green-soft:#102a1a;
+      --amber:#d29922; --amber-soft:#2b2111; --red:#f85149; --red-soft:#2d1414;
+      --code-bg:#161b22; --code-ink:#e6edf3;
+      --tok-com:#8b949e; --tok-str:#a5d6ff; --tok-key:#ff7b72;
+      --tok-type:#ffa657; --tok-fn:#d2a8ff; --tok-num:#79c0ff;
+      --tok-pre:#7ee787; --tok-const:#79c0ff;
+      color-scheme:dark;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 1.5rem}
+  header.hero{padding:3.4rem 0 1.4rem}
+  .eyebrow{color:var(--accent);font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+  .hero h1{margin:.4rem 0 .5rem;font-size:clamp(2rem,4vw,3rem);line-height:1.08;letter-spacing:-.035em;font-weight:750}
+  .hero p.lead{max-width:780px;margin:.4rem 0 1rem;color:var(--muted);font-size:1.05rem}
+  .chips{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin:0 0 1.2rem;color:var(--muted);font-size:.85rem}
+  .chip{display:inline}
+  .chip + .chip::before{content:"·";margin-right:.7rem;color:var(--line)}
+  .hero-tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .btn{cursor:pointer;border:0;border-radius:var(--radius);padding:.6rem .95rem;font:inherit;
+    font-size:.88rem;font-weight:600;background:var(--accent);color:#fff}
+  .btn:hover{filter:brightness(.95)}
+  .search{flex:1 1 280px;max-width:460px;border:0;border-radius:var(--radius);padding:.62rem .9rem;
+    font:inherit;font-size:.9rem;background:var(--bg-soft);color:var(--ink);outline:2px solid transparent}
+  .search::placeholder{color:var(--muted)}
+  .search:focus{outline-color:var(--accent);background:var(--bg)}
+  .layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:3rem;align-items:start;padding:1rem 0 4rem}
+  aside.sidebar{position:sticky;top:1.5rem;max-height:calc(100vh - 3rem);overflow:auto;padding:0}
+  aside.sidebar h2{margin:0 0 .55rem;color:var(--muted);font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+  .toc{list-style:none;margin:0;padding:0;font-size:.9rem}
+  .toc li{margin:0}
+  .toc a{display:block;color:var(--ink);padding:.32rem 0 .32rem .75rem;border-left:2px solid transparent;line-height:1.35}
+  .toc a:hover{color:var(--accent);text-decoration:none}
+  .toc a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+  .toc .sec{margin:1rem 0 .3rem .75rem;color:var(--muted);font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  main{min-width:0;max-width:860px}
+  .module{padding:2.2rem 0;scroll-margin-top:1.5rem}
+  .module + .module{border-top:1px solid var(--line-soft)}
+  .module[hidden]{display:none}
+  .module h2{display:flex;align-items:baseline;gap:.55rem;margin:0 0 .35rem;
+    font-size:1.45rem;line-height:1.25;letter-spacing:-.02em;font-weight:700}
+  .module h3{margin:2rem 0 .5rem;font-size:1.05rem;letter-spacing:-.01em}
+  .module h4{margin:1.2rem 0 .35rem;font-size:.92rem}
+  .badge{color:var(--accent);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+    font-size:.78rem;font-weight:700;letter-spacing:.02em}
+  .badge.green{color:var(--green)}
+  .badge.amber{color:var(--amber)}
+  .badge.red{color:var(--red)}
+  .sub{margin:0 0 1rem;color:var(--muted);font-size:.95rem}
+  .callout{margin:1rem 0;padding:.8rem 1rem;background:var(--accent-soft);
+    border-left:3px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0}
+  .callout.green{background:var(--green-soft);border-left-color:var(--green)}
+  .callout.amber{background:var(--amber-soft);border-left-color:var(--amber)}
+  .callout.red{background:var(--red-soft);border-left-color:var(--red)}
+  .callout p{margin:.2rem 0}
+  .callout strong{font-weight:700}
+  table{width:100%;border-collapse:collapse;margin:.8rem 0 1.1rem;font-size:.9rem}
+  th{text-align:left;vertical-align:bottom;padding:.45rem .5rem .45rem 0;
+    border-bottom:1px solid var(--line);color:var(--muted);
+    font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  td{text-align:left;vertical-align:top;padding:.52rem .5rem .52rem 0;border-bottom:1px solid var(--line-soft)}
+  tr:last-child td{border-bottom:0}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;
+    font-size:.88em;background:var(--bg-soft);padding:.1em .32em;border-radius:4px}
+  pre{margin:.75rem 0 1rem;background:var(--code-bg);color:var(--code-ink);
+    padding:1rem 1.1rem;border-radius:var(--radius);overflow:auto;
+    font-size:.84rem;line-height:1.55;tab-size:4}
+  pre code{display:block;background:none;padding:0;color:inherit;font-size:inherit;white-space:pre}
+  .tok-com{color:var(--tok-com);font-style:italic}
+  .tok-str{color:var(--tok-str)}
+  .tok-key{color:var(--tok-key)}
+  .tok-type{color:var(--tok-type)}
+  .tok-fn{color:var(--tok-fn)}
+  .tok-num{color:var(--tok-num)}
+  .tok-pre{color:var(--tok-pre)}
+  .tok-const{color:var(--tok-const)}
+  .kbd{font-family:ui-monospace,Consolas,monospace;font-size:.82em;background:var(--bg-soft);
+    border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:.05em .3em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.1rem 2rem;margin:.9rem 0}
+  .card{padding:0}
+  .card h4{margin:0 0 .2rem;font-size:.92rem}
+  .card p{margin:0;color:var(--muted);font-size:.88rem}
+  .pill{display:inline;font-size:.78rem;font-weight:700;color:var(--green)}
+  .pill.warn{color:var(--amber)}
+  .pill.bad{color:var(--red)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+  ul.tight,ol.tight{margin:.4rem 0 .9rem;padding-left:1.25rem}
+  ul.tight li,ol.tight li{margin:.28rem 0}
+  details{margin:1rem 0}
+  summary{cursor:pointer;font-weight:600;font-size:.92rem}
+  summary::marker{color:var(--accent)}
+  .small{font-size:.86rem;color:var(--muted)}
+  .center{text-align:center}
+  #empty{display:none;text-align:center;padding:2rem;color:var(--muted)}
+  #top{position:fixed;right:1.25rem;bottom:1.25rem;width:2.5rem;height:2.5rem;border-radius:999px;
+    border:0;background:var(--bg-soft);color:var(--ink);font-size:1.1rem;cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.12);display:none}
+  #top.show{display:block}
+  footer{border-top:1px solid var(--line-soft);padding:1.8rem 0 2.6rem;color:var(--muted);font-size:.86rem}
+  footer p{margin:.35rem 0}
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;gap:1.5rem}
+    aside.sidebar{position:static;max-height:none}
+    .two{grid-template-columns:1fr;gap:1.2rem}
+    main{max-width:none}
+  }
+  @media print{
+    body{background:#fff;color:#000;font-size:10.5pt}
+    header.hero{padding:0 0 .6rem}
+    .hero-tools,.chips,aside.sidebar,#top,.search,#empty{display:none!important}
+    .layout{display:block;padding:0}
+    .module{border-top:1px solid #bbb;padding:.8rem 0;break-inside:avoid;page-break-inside:avoid}
+    .module:first-child{border-top:0}
+    .module[hidden]{display:block!important}
+    pre{background:#f6f6f6!important;color:#000!important;border:1px solid #ddd;
+      white-space:pre-wrap;word-break:break-word;font-size:8.5pt}
+    code{background:#eee!important;color:#000!important}
+    .tok-com,.tok-str,.tok-key,.tok-type,.tok-fn,.tok-num,.tok-pre,.tok-const{color:#000!important;font-style:normal!important}
+    .badge{color:#000!important}
+    table{font-size:8.5pt}
+    h2,h3{page-break-after:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">FHNW · System-Programmierung (syspr)</div>
+    <h1>The System Programming Summary</h1>
+    <p class="lead">Everything from the module in one page — with a deep focus on lessons 08–12, the threads that come back in the final, and the exact exam patterns.</p>
+    <div class="chips">
+      <span class="chip">Assessment II · 90 points</span>
+      <span class="chip">1 A4 handwritten sheet allowed</span>
+      <span class="chip">Focus 08–12 + threads</span>
+      <span class="chip">Code-first</span>
+    </div>
+    <div class="hero-tools">
+      <button class="btn" id="print" type="button">Print / Save as PDF</button>
+      <input class="search" id="search" type="search" placeholder="Search the summary… (e.g. MAP_SHARED, sem_wait, EOF)" aria-label="Search the summary">
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Contents</h2>
+      <ul class="toc">
+        <li><a href="#start">How to use this page</a></li>
+        <li><a href="#exam-map">Exam map</a></li>
+        <li><div class="sec">Foundations</div></li>
+        <li><a href="#foundations">00–07 recap</a></li>
+        <li><div class="sec">Main focus</div></li>
+        <li><a href="#m08">08 · Pipes &amp; FIFOs</a></li>
+        <li><a href="#m09">09 · Sockets</a></li>
+        <li><a href="#m10">10 · POSIX IPC</a></li>
+        <li><a href="#m11">11 · Time</a></li>
+        <li><a href="#m12">12 · Terminals</a></li>
+        <li><div class="sec">Also in the final</div></li>
+        <li><a href="#threads">06 · Threads</a></li>
+        <li><a href="#m14">14 · Embedded I/O</a></li>
+        <li><div class="sec">Exam</div></li>
+        <li><a href="#exam">Exam guide</a></li>
+        <li><a href="#checklist">Checklist</a></li>
+        <li><a href="#mistakes">Top mistakes</a></li>
+        <li><a href="#examples">Example files</a></li>
+      </ul>
+    </aside>
+
+    <main>
+
+      <section class="module" id="start">
+        <h2><span class="badge">i</span> How to use this page</h2>
+        <p class="sub">A summary, not a replacement for the module notes. Read a section, then re-type the code from memory — the exam is handwritten.</p>
+        <div class="grid">
+          <div class="card"><h4>1 · Read the pattern</h4><p>Each module has the API table, one canonical code skeleton, and the system interaction.</p></div>
+          <div class="card"><h4>2 · Re-type it</h4><p>Close the page and write the skeleton on paper. Check the lines the corrector looks for.</p></div>
+          <div class="card"><h4>3 · Explain it</h4><p>Who blocks? Who wakes up? What does the kernel copy? What does <code>close()</code> change?</p></div>
+          <div class="card"><h4>4 · Build the A4 sheet</h4><p>Later, compress the skeletons and gotchas onto the one allowed handwritten page.</p></div>
+        </div>
+        <div class="callout amber"><p><strong>Scope note:</strong> the personal midterm PDF and result are not part of the repository. This page is built from the public course material and the in-class examples.</p></div>
+      </section>
+
+      <section class="module" id="exam-map">
+        <h2><span class="badge amber">II</span> Exam map</h2>
+        <p class="sub">The public HS25 Assessment II paper is a good calibration: 90 points, 10 pages, code plus short theory.</p>
+        <table>
+          <thead><tr><th>#</th><th>Topic</th><th>Typical task</th><th>Points</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Threads</td><td><code>sleepsort</code> with one thread per number</td><td>16</td></tr>
+            <tr><td>2</td><td>Pipes</td><td>parent sends a word to the child, child prints it</td><td>14</td></tr>
+            <tr><td>3</td><td>Sockets</td><td>UNIX datagram echo server at <code>/echo</code></td><td>14</td></tr>
+            <tr><td>4</td><td>Sockets</td><td>three differences: UNIX datagram vs UDP</td><td>6</td></tr>
+            <tr><td>5</td><td>FIFOs</td><td>multiple response</td><td>4</td></tr>
+            <tr><td>6</td><td>Semaphores</td><td>7 people, taxi with 3 seats</td><td>14</td></tr>
+            <tr><td>7</td><td>Time</td><td>“tomorrow 00:00:00”</td><td>12</td></tr>
+            <tr><td>8</td><td>Time</td><td>explain real / user / sys of three programs</td><td>8</td></tr>
+            <tr><td>9</td><td>Terminals</td><td>pseudo-terminal multiple response</td><td>4</td></tr>
+          </tbody>
+        </table>
+        <div class="callout green">
+          <p><strong>The one-sentence rule:</strong> for every program, write one short <em>Idee</em> sentence first. The teacher grades the idea/sketch and the implementation.</p>
+          <p><strong>Multiple response:</strong> +1 correct, −1 wrong, 0 for no mark; never below 0 per question. If unsure, leave it blank.</p>
+        </div>
+      </section>
+
+      <section class="module" id="foundations">
+        <h2><span class="badge">00–07</span> Foundations recap</h2>
+        <p class="sub">The Assessment I material. It is assumed in the final; use it as a lookup, not a first read.</p>
+
+        <details>
+          <summary>C types, strings, pointers, structs, scope</summary>
+          <table>
+            <thead><tr><th>type</th><th>bytes (x86-64 Linux)</th><th>notes</th></tr></thead>
+            <tbody>
+              <tr><td><code>char</code></td><td>1</td><td><code>sizeof(char)==1</code> always</td></tr>
+              <tr><td><code>short</code></td><td>2</td><td></td></tr>
+              <tr><td><code>int</code></td><td>4</td><td></td></tr>
+              <tr><td><code>long</code></td><td>8</td><td>4 on 32-bit</td></tr>
+              <tr><td><code>long long</code></td><td>8</td><td></td></tr>
+              <tr><td><code>float</code> / <code>double</code></td><td>4 / 8</td><td></td></tr>
+              <tr><td><code>size_t</code></td><td>8</td><td>unsigned, <code>sizeof</code></td></tr>
+              <tr><td><code>ssize_t</code></td><td>8</td><td>signed, <code>read</code>/<code>write</code></td></tr>
+              <tr><td><code>off_t</code></td><td>8</td><td>file offset</td></tr>
+              <tr><td><code>pid_t</code></td><td>4</td><td>process id</td></tr>
+            </tbody>
+          </table>
+          <pre><code>char s[] = "hoi";        /* {'h','o','i','\0'} = 4 bytes */
+printf("%zu\n", strlen(s));   /* 3, without '\0' */
+int a[] = {3,1,4};  int *p = a;   /* p == &amp;a[0] */
+struct point { int x, y; };  struct point q = {3,2};
+q.x = 7;  struct point *pp = &amp;q;  pp-&gt;y = 0;  /* (*pp).y */
+int add(int a,int b){return a+b;}
+int (*op)(int,int) = add;  op(2,3);</code></pre>
+          <p class="small">Local automatic variables are garbage until assigned; globals and <code>static</code> are zero-initialized once. A C string is NUL-terminated; <code>read()</code> does not terminate, so add <code>buf[r]='\0'</code> before <code>%s</code>.</p>
+        </details>
+
+        <details>
+          <summary>File I/O — descriptors, flags, read/write, errors</summary>
+          <pre><code>int open(const char *path, int flags, /* mode */);
+ssize_t read(int fd, void *buf, size_t n);   /* n, 0=EOF, -1=error */
+ssize_t write(int fd, const void *buf, size_t n);
+int close(int fd);
+off_t lseek(int fd, off_t off, int whence);  /* SEEK_SET/CUR/END */</code></pre>
+          <table>
+            <thead><tr><th>flag</th><th>meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>O_RDONLY</code> / <code>O_WRONLY</code> / <code>O_RDWR</code></td><td>access mode, exactly one</td></tr>
+              <tr><td><code>O_CREAT</code></td><td>create if missing (needs mode)</td></tr>
+              <tr><td><code>O_TRUNC</code></td><td>truncate to 0</td></tr>
+              <tr><td><code>O_APPEND</code></td><td>atomic append on each write</td></tr>
+              <tr><td><code>O_EXCL</code></td><td>with <code>O_CREAT</code>: fail if it exists</td></tr>
+              <tr><td><code>O_NONBLOCK</code></td><td>non-blocking</td></tr>
+            </tbody>
+          </table>
+          <pre><code>int fd = open(path, O_RDONLY);
+if (fd == -1) { perror("open"); return -1; }
+
+char buf[4096]; ssize_t r;
+while ((r = read(src, buf, sizeof buf)) &gt; 0)
+    write(dst, buf, r);
+if (r == -1) { perror("read"); return -1; }
+close(src); close(dst);</code></pre>
+          <p class="small"><code>0/1/2</code> = stdin/stdout/stderr (<code>STDIN_FILENO</code> …). <code>errno</code> is set only on failure; <code>perror</code>/<code>strerror</code> translate it. <code>dup</code> shares the open file description (and offset). <code>O_APPEND</code> is the atomic append; <code>lseek(SEEK_END)+write</code> is not.</p>
+        </details>
+
+        <details>
+          <summary>Processes, memory, signals</summary>
+          <pre><code>pid_t pid = fork();
+if (pid == 0) { /* child */ _exit(0); }
+/* parent: pid == child PID; wait for it */
+int status; wait(&amp;status);
+if (WIFEXITED(status)) printf("%d\n", WEXITSTATUS(status));
+
+char *args[] = { "/bin/ls", "-l", NULL };
+execv("/bin/ls", args);     /* returns only on error */
+perror("execv"); _exit(127);</code></pre>
+          <table>
+            <thead><tr><th>segment</th><th>content</th><th>grows</th></tr></thead>
+            <tbody>
+              <tr><td>text</td><td>code, read-only</td><td>—</td></tr>
+              <tr><td>data</td><td>initialized globals</td><td>—</td></tr>
+              <tr><td>bss</td><td>zero-initialized globals</td><td>—</td></tr>
+              <tr><td>heap</td><td><code>malloc</code>, <code>sbrk</code>/<code>brk</code></td><td>up</td></tr>
+              <tr><td>stack</td><td>frames, locals, return addresses</td><td>down</td></tr>
+            </tbody>
+          </table>
+          <pre><code>volatile sig_atomic_t done = 0;
+void handler(int sig) { (void)sig; done = 1; }
+signal(SIGINT, handler);
+alarm(5); pause();          /* SIGALRM -&gt; handler -&gt; pause returns */
+kill(pid, SIGUSR1);         /* send */
+raise(SIGUSR1);             /* to self */</code></pre>
+          <p class="small">After <code>fork()</code>, globals are separate copies; file descriptors are duplicated and share the offset. <code>exit()</code> flushes stdio and runs <code>atexit</code>; <code>_exit()</code> does not. A handler should only set a <code>volatile sig_atomic_t</code> flag or call async-signal-safe functions.</p>
+        </details>
+
+        <details>
+          <summary>Threads in one paragraph (full section below)</summary>
+          <p>Threads share globals, heap and fds; each has its own stack, registers, <code>errno</code> and signal mask. <code>pthread_create</code> starts, <code>pthread_join</code> waits, <code>pthread_detach</code> frees resources automatically, <code>pthread_exit</code> ends one thread. A mutex protects a critical section; condition variables (<code>while</code>, not <code>if</code>) wait for state changes.</p>
+        </details>
+      </section>
+
+      <section class="module" id="m08">
+        <h2><span class="badge">08</span> Pipes &amp; FIFOs</h2>
+        <p class="sub">A pipe is a kernel byte-stream buffer. A FIFO is a pipe with a pathname, so unrelated processes can use it.</p>
+
+        <div class="grid">
+          <div class="card"><h4>Byte stream</h4><p>No message boundaries; reads are destructive; <code>lseek</code> fails; read blocks when empty.</p></div>
+          <div class="card"><h4>Capacity</h4><p>Linux: 64 KiB. A full pipe blocks <code>write()</code>. Atomic writes up to <code>PIPE_BUF</code> (4096).</p></div>
+          <div class="card"><h4>EOF</h4><p>When all write ends are closed, <code>read()</code> returns <strong>0</strong>.</p></div>
+          <div class="card"><h4>Handle</h4><p><code>fds[0]</code> read, <code>fds[1]</code> write. After <code>fork()</code>, both processes hold both.</p></div>
+        </div>
+
+        <h3>Canonical pipe (child → parent)</h3>
+        <pre><code>int fds[2];
+pipe(fds);
+pid_t pid = fork();
+if (pid == 0) {                 /* child */
+    close(fds[0]);
+    write(fds[1], "hello", 5);
+    close(fds[1]);              /* EOF */
+    _exit(0);
+}
+close(fds[1]);                  /* parent must close its write end */
+char buf[32];
+ssize_t r = read(fds[0], buf, sizeof buf);
+write(STDOUT_FILENO, buf, r);
+close(fds[0]);</code></pre>
+        <div class="callout red"><p><strong>Why <code>close()</code> is mandatory:</strong> if the parent keeps the write end open, the reader never sees EOF and blocks forever. If all readers close and someone writes, the kernel sends <code>SIGPIPE</code>; ignored → <code>write</code> returns −1 with <code>EPIPE</code>.</p></div>
+
+        <h3>Synchronize with EOF (barrier)</h3>
+        <pre><code>pipe(fds);
+for (int i = 0; i &lt; 10; i++) {
+    if (fork() == 0) {
+        close(fds[0]);
+        sleep(1);               /* part 1 */
+        close(fds[1]);          /* signal: part 1 done */
+        sleep(1);               /* part 2 */
+        _exit(0);
+    }
+}
+close(fds[1]);                  /* parent does not write */
+char b; int r = read(fds[0], &amp;b, 1);   /* blocks until EOF */
+printf("part 1 done, r=%d\n", r);      /* r == 0 */
+while (wait(NULL) &gt; 0) {}
+printf("part 2 done\n");</code></pre>
+        <p class="small">This is the teacher's <code>sync.c</code>: the parent's <code>read()</code> returns only after the last child closed its write end. Then <code>wait()</code> collects part 2.</p>
+
+        <h3>Pipeline: <code>ls | wc -l</code></h3>
+        <pre><code>pipe(fds);
+
+if (fork() == 0) {              /* ls: stdout -&gt; pipe */
+    close(fds[0]);
+    dup2(fds[1], STDOUT_FILENO);
+    close(fds[1]);
+    char *args[] = { "/usr/bin/ls", NULL };
+    execv("/usr/bin/ls", args);
+    _exit(127);
+}
+if (fork() == 0) {              /* wc: stdin -&gt; pipe */
+    close(fds[1]);
+    dup2(fds[0], STDIN_FILENO);
+    close(fds[0]);
+    char *args[] = { "/usr/bin/wc", "-l", NULL };
+    execv("/usr/bin/wc", args);
+    _exit(127);
+}
+close(fds[0]); close(fds[1]);
+wait(NULL); wait(NULL);</code></pre>
+        <div class="callout"><p><code>dup2(old, new)</code> makes <code>new</code> a copy of <code>old</code> (closing <code>new</code> first). The child then <code>exec</code>s a filter that reads stdin / writes stdout. This is the exact exam pattern for a shell pipeline.</p></div>
+
+        <h3>FIFO (named pipe)</h3>
+        <pre><code>int mkfifo(const char *path, mode_t mode);   /* 0 or -1 */
+
+/* writer */                          /* reader */
+mkfifo("myfifo", S_IRUSR|S_IWUSR);    mkfifo("myfifo", S_IRUSR|S_IWUSR);
+fd = open("myfifo", O_WRONLY);        fd = open("myfifo", O_RDONLY);
+write(fd, "hello", 5);                while ((r = read(fd, buf, n)) &gt; 0)
+close(fd);                                write(STDOUT_FILENO, buf, r);
+                                      close(fd); remove("myfifo");</code></pre>
+        <table>
+          <thead><tr><th>open mode</th><th>behaviour</th></tr></thead>
+          <tbody>
+            <tr><td><code>O_RDONLY</code></td><td>blocks until a writer opens</td></tr>
+            <tr><td><code>O_WRONLY</code></td><td>blocks until a reader opens</td></tr>
+            <tr><td><code>O_RDONLY|O_NONBLOCK</code></td><td>succeeds immediately</td></tr>
+            <tr><td><code>O_WRONLY|O_NONBLOCK</code></td><td>−1 / <code>ENXIO</code> if no reader</td></tr>
+            <tr><td><code>O_RDWR</code></td><td>not defined/portable; avoid</td></tr>
+          </tbody>
+        </table>
+        <pre><code>$ mkfifo my
+$ echo "hello" &gt; my      # blocks: no reader
+$ echo "hello" &gt; my &amp;    # background writer
+$ cat my                 # reader opens -&gt; writer proceeds
+hello</code></pre>
+
+        <h3>Bugs &amp; exam skeleton</h3>
+        <table>
+          <thead><tr><th>bug</th><th>consequence</th></tr></thead>
+          <tbody>
+            <tr><td>parent keeps the write end open</td><td>no EOF; read blocks forever</td></tr>
+            <tr><td>child keeps the read end open</td><td>fd leak (not fatal for EOF)</td></tr>
+            <tr><td><code>lseek()</code> on a pipe</td><td><code>ESPIPE</code></td></tr>
+            <tr><td>assuming message boundaries</td><td>reads split/merge writes</td></tr>
+            <tr><td>writing <code>strlen+1</code></td><td>sends the <code>'\0'</code></td></tr>
+            <tr><td>FIFO not removed</td><td><code>EEXIST</code>, stale path</td></tr>
+          </tbody>
+        </table>
+        <pre><code>/* exam skeleton: parent -&gt; child word */
+pipe(fds); pid = fork();
+if (pid == 0) { close(fds[1]); read(fds[0], buf, n); write(1, buf, r); exit(0); }
+close(fds[0]); write(fds[1], word, strlen(word)); close(fds[1]); wait(NULL);</code></pre>
+      </section>
+
+      <section class="module" id="m09">
+        <h2><span class="badge">09</span> Sockets</h2>
+        <p class="sub">UNIX domain = same host, pathname address. Internet domain = IP + port. Stream = TCP byte stream. Datagram = message-based UDP (or reliable UNIX datagrams).</p>
+
+        <table>
+          <thead><tr><th>domain</th><th>address</th><th>scope</th></tr></thead>
+          <tbody>
+            <tr><td><code>AF_UNIX</code></td><td><code>struct sockaddr_un</code>, <code>sun_path</code></td><td>same host, file permissions</td></tr>
+            <tr><td><code>AF_INET</code></td><td><code>struct sockaddr_in</code>, IP + port</td><td>network</td></tr>
+            <tr><td><code>AF_INET6</code></td><td><code>struct sockaddr_in6</code></td><td>network</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <thead><tr><th>type</th><th>semantics</th><th>protocol</th></tr></thead>
+          <tbody>
+            <tr><td><code>SOCK_STREAM</code></td><td>reliable, bidirectional, connection-oriented byte stream</td><td>TCP</td></tr>
+            <tr><td><code>SOCK_DGRAM</code></td><td>message-based, connectionless; UDP unreliable/unordered</td><td>UDP</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Stream server</h3>
+        <pre><code>struct sockaddr_in addr = {0};
+addr.sin_family = AF_INET;
+addr.sin_port = htons(8080);
+inet_pton(AF_INET, "0.0.0.0", &amp;addr.sin_addr);
+
+sfd = socket(AF_INET, SOCK_STREAM, 0);
+bind(sfd, (struct sockaddr *)&amp;addr, sizeof addr);
+listen(sfd, 5);
+
+cfd = accept(sfd, NULL, NULL);
+r = read(cfd, buf, sizeof buf);
+write(cfd, buf, r);              /* echo */
+close(cfd);</code></pre>
+
+        <h3>Stream client</h3>
+        <pre><code>struct sockaddr_in addr = {0};
+addr.sin_family = AF_INET;
+addr.sin_port = htons(8080);
+inet_pton(AF_INET, "127.0.0.1", &amp;addr.sin_addr);
+
+fd = socket(AF_INET, SOCK_STREAM, 0);
+connect(fd, (struct sockaddr *)&amp;addr, sizeof addr);
+
+write(fd, "hello", 5);
+r = read(fd, buf, sizeof buf);
+write(1, buf, r);
+close(fd);</code></pre>
+        <div class="callout"><p><strong>Order:</strong> server <code>socket → bind → listen → accept</code>; client <code>socket → connect</code>. <code>accept</code> returns a <em>new</em> fd; the listening fd stays open. <code>listen</code> must come before <code>accept</code>/<code>connect</code>.</p></div>
+
+        <h3>UNIX domain stream echo</h3>
+        <pre><code>struct sockaddr_un addr;
+memset(&amp;addr, 0, sizeof addr);
+addr.sun_family = AF_UNIX;
+strcpy(addr.sun_path, "mysock");
+unlink("mysock");                    /* stale path -&gt; EADDRINUSE */
+sfd = socket(AF_UNIX, SOCK_STREAM, 0);
+bind(sfd, (struct sockaddr*)&amp;addr, sizeof addr);
+listen(sfd, 5);
+for (;;) {
+    cfd = accept(sfd, NULL, NULL);
+    r = read(cfd, buf, sizeof buf);
+    write(STDOUT_FILENO, buf, r);
+    write(cfd, buf, r);              /* echo */
+    close(cfd);
+}</code></pre>
+
+        <h3>Datagram echo server at <code>/echo</code> (past final)</h3>
+        <pre><code>struct sockaddr_un addr;
+memset(&amp;addr, 0, sizeof addr);
+addr.sun_family = AF_UNIX;
+strcpy(addr.sun_path, "/echo");
+unlink("/echo");
+
+sfd = socket(AF_UNIX, SOCK_DGRAM, 0);
+bind(sfd, (struct sockaddr*)&amp;addr, sizeof addr);
+
+for (;;) {
+    char buf[1024];
+    struct sockaddr_un src;
+    socklen_t src_len = sizeof src;
+    ssize_t r = recvfrom(sfd, buf, sizeof buf, 0,
+                         (struct sockaddr*)&amp;src, &amp;src_len);
+    sendto(sfd, buf, r, 0, (struct sockaddr*)&amp;src, src_len);
+}</code></pre>
+        <div class="callout green"><p><code>recvfrom</code> returns the sender's address; <code>sendto</code> uses it for the reply. A UNIX datagram client must <code>bind()</code> its own path if it wants the echo.</p></div>
+
+        <h3>UNIX datagram vs UDP (likely 6-point question)</h3>
+        <table>
+          <thead><tr><th>aspect</th><th>UNIX datagram</th><th>Internet datagram (UDP)</th></tr></thead>
+          <tbody>
+            <tr><td>address</td><td>file-system path</td><td>IP address + port</td></tr>
+            <tr><td>scope</td><td>same host only</td><td>network, any host</td></tr>
+            <tr><td>reliability</td><td>reliable, ordered, no duplicates (Linux)</td><td>can lose, reorder, duplicate</td></tr>
+            <tr><td>access control</td><td>file permissions on the path</td><td>no file permissions; firewall/network</td></tr>
+          </tbody>
+        </table>
+
+        <h3>HTTP over TCP</h3>
+        <pre><code>/* request */
+"GET /syspr HTTP/1.1\r\n"
+"Host: tmb.gr\r\n"
+"Connection: close\r\n"
+"\r\n"
+
+/* response */
+"HTTP/1.1 200 OK\r\n"
+"Connection: close\r\n"
+"Content-Length: 5\r\n"
+"\r\n"
+"hello"</code></pre>
+        <pre><code>/* client: connect to port 80, then */
+write(fd, req, strlen(req));
+while ((r = read(fd, buf, sizeof buf)) &gt; 0)
+    write(STDOUT_FILENO, buf, r);
+
+/* server: read until CRLFCRLF, then */
+write(cfd, resp, strlen(resp));
+close(cfd);</code></pre>
+        <div class="callout amber"><p><strong>HTTP details:</strong> <code>Host</code> is mandatory in 1.1; the header ends with an empty line (<code>\r\n\r\n</code>); <code>Content-Length</code> is the body size; <code>Connection: close</code> makes the client's read-to-EOF safe. A server reads one byte at a time through states <code>INIT → CR → CRLF → CRLFCR → CRLFCRLF</code> because one <code>recv</code> is not guaranteed to return the whole header.</p></div>
+
+        <h3>Bugs</h3>
+        <table>
+          <thead><tr><th>bug</th><th>consequence</th></tr></thead>
+          <tbody>
+            <tr><td>uninitialized <code>sockaddr</code> / wrong length</td><td><code>bind</code>/<code>connect</code> fails</td></tr>
+            <tr><td>missing <code>htons</code></td><td>wrong port</td></tr>
+            <tr><td>stale UNIX path</td><td><code>EADDRINUSE</code> — <code>unlink</code> first</td></tr>
+            <tr><td>no <code>listen</code> before <code>accept</code></td><td><code>EINVAL</code></td></tr>
+            <tr><td>treating TCP as messages</td><td>split/merged data</td></tr>
+            <tr><td>write after peer close</td><td><code>SIGPIPE</code>/<code>EPIPE</code></td></tr>
+            <tr><td>forgetting <code>Host</code></td><td>400 Bad Request</td></tr>
+            <tr><td>sending <code>strlen+1</code></td><td>sends <code>'\0'</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="module" id="m10">
+        <h2><span class="badge">10</span> POSIX IPC</h2>
+        <p class="sub">Message queues for messages with priorities, semaphores for synchronization, shared memory for fast data sharing. POSIX names start with <code>/</code> and contain no other <code>/</code>.</p>
+
+        <table>
+          <thead><tr><th>object</th><th>identifier</th><th>handle</th><th>Linux location</th></tr></thead>
+          <tbody>
+            <tr><td>message queue</td><td>POSIX name</td><td><code>mqd_t</code></td><td><code>/dev/mqueue/name</code></td></tr>
+            <tr><td>named semaphore</td><td>POSIX name</td><td><code>sem_t *</code></td><td><code>/dev/shm/sem.name</code></td></tr>
+            <tr><td>shared memory</td><td>POSIX name</td><td>fd + mapping</td><td><code>/dev/shm/name</code></td></tr>
+          </tbody>
+        </table>
+
+        <h3>Message queues</h3>
+        <pre><code>struct mq_attr attr = {0};
+attr.mq_maxmsg  = 3;        /* max messages */
+attr.mq_msgsize = 1024;     /* max bytes per message */
+
+mqd_t q = mq_open("/mq", O_RDWR | O_CREAT,
+                  S_IRUSR | S_IWUSR, &amp;attr);
+mq_send(q, msg, strlen(msg), prio);          /* higher prio first */
+mq_receive(q, buf, attr.mq_msgsize, &amp;prio);  /* returns bytes */
+mq_close(q);
+mq_unlink("/mq");</code></pre>
+        <ul class="tight">
+          <li><code>mq_send</code> blocks if full; <code>mq_receive</code> blocks if empty (unless <code>O_NONBLOCK</code> → <code>EAGAIN</code>).</li>
+          <li>Messages are not NUL-terminated; use the returned length.</li>
+          <li>Use <code>mq_getattr</code> to find <code>mq_msgsize</code> before receiving.</li>
+          <li><code>mq_close</code> releases the handle; <code>mq_unlink</code> removes the name.</li>
+        </ul>
+
+        <h3>Semaphores</h3>
+        <pre><code>/* unnamed: threads (pshared = 0) */
+sem_t sem;
+sem_init(&amp;sem, 0, n_slots);
+sem_wait(&amp;sem);            /* P: block at 0 */
+/* critical section / resource */
+sem_post(&amp;sem);            /* V: wake a waiter */
+sem_destroy(&amp;sem);
+
+/* named: unrelated processes */
+sem_unlink("/sem");
+sem_t *s = sem_open("/sem", O_CREAT | O_EXCL,
+                    S_IRUSR | S_IWUSR, n_slots);
+if (s == SEM_FAILED) { perror("sem_open"); }
+sem_wait(s); ... sem_post(s);
+sem_close(s); sem_unlink("/sem");</code></pre>
+        <div class="callout green"><p><strong>Parking pattern:</strong> a semaphore initialized to <code>n_slots</code> limits concurrency. Each car does <code>wait → park → post → drive</code>. <code>sem_getvalue</code> shows free slots; Linux returns 0 if waiters exist.</p></div>
+        <div class="callout amber"><p><strong>Taxi / “too late”:</strong> use <code>sem_trywait</code>, not <code>sem_wait</code>, when the losers must print “too late” instead of blocking. Initialize with 3 seats and do <em>not</em> post.</p></div>
+
+        <h3>Shared memory</h3>
+        <pre><code>int fd = shm_open("/shm", O_CREAT | O_RDWR,
+                  S_IRUSR | S_IWUSR);
+ftruncate(fd, size);                /* object starts at size 0 */
+int *p = mmap(NULL, size, PROT_READ | PROT_WRITE,
+              MAP_SHARED, fd, 0);
+*p = 42;                            /* direct access */
+/* reader: shm_open("/shm", O_RDWR, 0); mmap(...); printf("%d", *p); */
+munmap(p, size); close(fd); shm_unlink("/shm");</code></pre>
+        <div class="callout red"><p><strong>No built-in synchronization.</strong> Shared memory is fast but a concurrent update is a race. Put a <code>sem_t</code> in the mapping and initialize it with <code>sem_init(&amp;s-&gt;lock, 1, 1)</code> (<code>pshared = 1</code> = shared between processes).</p></div>
+
+        <h3>Choose the mechanism</h3>
+        <table>
+          <thead><tr><th>need</th><th>mechanism</th></tr></thead>
+          <tbody>
+            <tr><td>bytes, related processes</td><td>pipe</td></tr>
+            <tr><td>bytes, unrelated processes</td><td>FIFO</td></tr>
+            <tr><td>local/network stream or messages</td><td>socket</td></tr>
+            <tr><td>discrete messages with priorities</td><td>POSIX message queue</td></tr>
+            <tr><td>limit concurrency / signal events</td><td>semaphore</td></tr>
+            <tr><td>large/fast shared data</td><td>shared memory + semaphore</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Bugs</h3>
+        <ul class="tight">
+          <li>Leftover <code>/mq</code>, <code>/sem</code>, <code>/shm</code> → <code>EEXIST</code>; unlink first.</li>
+          <li>Uninitialized <code>mq_attr</code> → garbage limits.</li>
+          <li>Printing a message with <code>%s</code> → no NUL; use the length.</li>
+          <li>Forgetting <code>ftruncate</code> → size 0 / <code>SIGBUS</code>.</li>
+          <li><code>MAP_PRIVATE</code> instead of <code>MAP_SHARED</code> → processes don't see writes.</li>
+          <li><code>sem_open</code> compared to <code>NULL</code> → compare to <code>SEM_FAILED</code>.</li>
+        </ul>
+      </section>
+
+      <section class="module" id="m11">
+        <h2><span class="badge">11</span> Time</h2>
+        <p class="sub">Calendar time vs process time. Convert between <code>time_t</code>, <code>struct tm</code>, strings, and measure real/user/sys.</p>
+
+        <table>
+          <thead><tr><th>type</th><th>content</th></tr></thead>
+          <tbody>
+            <tr><td><code>time_t</code></td><td>seconds since 1970-01-01 00:00:00 UTC</td></tr>
+            <tr><td><code>struct tm</code></td><td>broken-down calendar fields</td></tr>
+            <tr><td><code>struct timeval</code></td><td><code>tv_sec</code>, <code>tv_usec</code></td></tr>
+            <tr><td><code>struct timespec</code></td><td><code>tv_sec</code>, <code>tv_nsec</code></td></tr>
+            <tr><td><code>clock_t</code></td><td>CPU clock ticks</td></tr>
+          </tbody>
+        </table>
+        <pre><code>time_t t = time(NULL);
+struct tm *tm = localtime(&amp;t);    /* or gmtime for UTC */
+char *s = ctime(&amp;t);              /* "Wed Jun  8 14:22:34 2011\n" */
+size_t w = strftime(buf, sizeof buf, "%Y-%m-%dT%H:%M:%SZ", tm);
+time_t t2 = mktime(tm);           /* normalizes fields */</code></pre>
+        <div class="callout red"><p><strong>Static buffers:</strong> <code>ctime</code>, <code>asctime</code>, <code>gmtime</code>, <code>localtime</code> return pointers to reused static storage. Print/copy immediately, or use <code>*_r</code>. <code>ctime</code>/<code>asctime</code> include a trailing <code>'\n'</code>.</p></div>
+        <table>
+          <thead><tr><th>field</th><th>range / gotcha</th></tr></thead>
+          <tbody>
+            <tr><td><code>tm_sec</code></td><td>0–60 (leap second)</td></tr>
+            <tr><td><code>tm_min</code> / <code>tm_hour</code></td><td>0–59 / 0–23</td></tr>
+            <tr><td><code>tm_mday</code></td><td>1–31</td></tr>
+            <tr><td><code>tm_mon</code></td><td><strong>0–11</strong> (January = 0)</td></tr>
+            <tr><td><code>tm_year</code></td><td><strong>years since 1900</strong></td></tr>
+            <tr><td><code>tm_isdst</code></td><td>&gt;0 DST, 0 no DST, &lt;0 unknown</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Measure process time</h3>
+        <pre><code>struct tms t0, t1;
+clock_t c0 = times(&amp;t0);
+/* work */
+clock_t c1 = times(&amp;t1);
+long tps = sysconf(_SC_CLK_TCK);
+
+printf("real %f\n", (double)(c1 - c0) / tps);
+printf("user %f\n", (double)(t1.tms_utime - t0.tms_utime) / tps);
+printf("sys  %f\n", (double)(t1.tms_stime - t0.tms_stime) / tps);</code></pre>
+        <table>
+          <thead><tr><th>program</th><th>real</th><th>user</th><th>sys</th><th>why</th></tr></thead>
+          <tbody>
+            <tr><td><code>sleep(3)</code></td><td>≈3 s</td><td>≈0</td><td>≈0</td><td>blocked, no CPU</td></tr>
+            <tr><td><code>while(n--) {}</code></td><td>≈3 s</td><td>≈3 s</td><td>≈0</td><td>user-mode computation</td></tr>
+            <tr><td><code>while(time(NULL)-t0&lt;3){}</code></td><td>≈3 s</td><td>≈1 s</td><td>≈2 s</td><td>tight syscall loop</td></tr>
+          </tbody>
+        </table>
+
+        <h3>“Tomorrow 00:00:00” (past final)</h3>
+        <pre><code>time_t now = time(NULL);
+struct tm *tm = localtime(&amp;now);
+tm-&gt;tm_mday += 1;          /* tomorrow */
+tm-&gt;tm_hour = 0;
+tm-&gt;tm_min  = 0;
+tm-&gt;tm_sec  = 0;
+tm-&gt;tm_isdst = -1;         /* let mktime decide DST */
+time_t tomorrow = mktime(tm);
+printf("%s", ctime(&amp;tomorrow));</code></pre>
+
+        <h3>Timers</h3>
+        <pre><code>unsigned int alarm(unsigned int seconds);  /* SIGALRM, one-shot */
+unsigned int sleep(unsigned int seconds);  /* remaining s if interrupted */
+int pause(void);                           /* block until a signal handler runs */
+int nanosleep(const struct timespec *req, struct timespec *rem);</code></pre>
+        <p class="small"><code>alarm(1); pause();</code> can hang if the signal arrives between the two calls. The robust pattern blocks <code>SIGALRM</code>, arms the timer, then uses <code>sigsuspend()</code>. Use <code>CLOCK_MONOTONIC</code> for elapsed intervals, <code>CLOCK_REALTIME</code> for wall-clock timestamps.</p>
+      </section>
+
+      <section class="module" id="m12">
+        <h2><span class="badge">12</span> Terminals</h2>
+        <p class="sub">The kernel TTY driver and line discipline preprocess input/output. termios changes the mode; ncurses builds ASCII UIs; PTYs emulate a terminal in user space.</p>
+
+        <h3>termios</h3>
+        <pre><code>struct termios t, backup;
+tcgetattr(STDIN_FILENO, &amp;t);   /* read current */
+backup = t;                     /* save to restore */
+t.c_lflag &amp;= ~ECHO;            /* modify one flag */
+tcsetattr(STDIN_FILENO, TCSAFLUSH, &amp;t);
+/* ... read without echo ... */
+tcsetattr(STDIN_FILENO, TCSANOW, &amp;backup);</code></pre>
+        <table>
+          <thead><tr><th>field</th><th>flags</th><th>meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>c_lflag</code></td><td><code>ICANON</code>, <code>ECHO</code>, <code>ISIG</code>, <code>IEXTEN</code></td><td>line mode, echo, signal chars, extensions</td></tr>
+            <tr><td><code>c_iflag</code></td><td><code>ICRNL</code>, <code>IXON</code>, <code>IXOFF</code></td><td>input mapping, flow control</td></tr>
+            <tr><td><code>c_oflag</code></td><td><code>OPOST</code>, <code>ONLCR</code></td><td>output postprocessing</td></tr>
+            <tr><td><code>c_cflag</code></td><td><code>CS8</code>, <code>CREAD</code>, <code>CLOCAL</code></td><td>bits, receiver, modem lines</td></tr>
+            <tr><td><code>c_cc[]</code></td><td><code>VINTR</code>, <code>VEOF</code>, <code>VERASE</code>, <code>VMIN</code>, <code>VTIME</code></td><td>special characters</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <thead><tr><th><code>VMIN</code></th><th><code>VTIME</code></th><th><code>read()</code> in noncanonical mode</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>0</td><td>polling: return immediately</td></tr>
+            <tr><td>&gt;0</td><td>0</td><td>blocking: wait for <code>VMIN</code> bytes</td></tr>
+            <tr><td>0</td><td>&gt;0</td><td>timeout: up to <code>VTIME</code> tenths of a second</td></tr>
+            <tr><td>&gt;0</td><td>&gt;0</td><td><code>VMIN</code> bytes, inter-byte timeout</td></tr>
+          </tbody>
+        </table>
+        <p class="small"><strong>Canonical</strong> = line-buffered, editable, read after Enter. <strong>Noncanonical</strong> = per character. <strong>Cooked</strong> ≈ canonical; <strong>cbreak</strong> = noncanonical + signal chars; <strong>raw</strong> = no processing at all.</p>
+
+        <h3>curses</h3>
+        <pre><code>WINDOW *w = initscr();
+cbreak(); noecho();          /* key-by-key, no echo */
+int rows, cols;
+getmaxyx(w, rows, cols);
+
+start_color();
+init_pair(1, COLOR_BLACK, COLOR_RED);
+attrset(COLOR_PAIR(1));      /* replace, not attron */
+mvprintw(0, 0, "hello");
+refresh();                   /* make changes visible */
+int c = getch();
+endwin();                    /* restore terminal */</code></pre>
+        <p class="small">Call <code>refresh()</code> after drawing. <code>attron</code> ORs attributes (pairs accumulate); <code>attrset</code> replaces. Compile with <code>-lncurses</code>. <code>getmaxyx</code>, <code>LINES</code>, <code>COLS</code>; <code>SIGWINCH</code> on resize; <code>ioctl(fd, TIOCGWINSZ, &amp;ws)</code>.</p>
+
+        <h3>PTY (pseudo-terminal)</h3>
+        <p class="small">A PTY is a <strong>master</strong> device (terminal emulator, sshd, tmux) connected through the line discipline to one <strong>subordinate</strong> device (<code>/dev/pts/N</code>) used by the program. The emulation/rendering happens in user space. This is how SSH gives a remote shell a “real” terminal.</p>
+        <table>
+          <thead><tr><th>statement</th><th>answer</th><th>why</th></tr></thead>
+          <tbody>
+            <tr><td>Connects keyboard hardware directly to a user-space process.</td><td><span class="pill bad">No</span></td><td>kernel TTY driver/line discipline in between</td></tr>
+            <tr><td>Master and several subordinate devices.</td><td><span class="pill bad">No</span></td><td>one master, one subordinate per PTY</td></tr>
+            <tr><td>Lets a user-space process “type” characters.</td><td><span class="pill">Yes</span></td><td>emulator writes to the master</td></tr>
+            <tr><td>Enables terminal-oriented programs over SSH.</td><td><span class="pill">Yes</span></td><td>sshd allocates a PTY</td></tr>
+          </tbody>
+        </table>
+        <p class="small"><code>isatty(fd)</code> → 1/0; <code>ttyname(fd)</code> → path or <code>NULL</code> (check before printing).</p>
+
+        <details>
+          <summary>Case study: <code>kilo.c</code> terminal calls</summary>
+          <p class="small"><code>kilo/kilo.c</code> is the small editor used in the terminals hands-on. It is a complete raw-mode example:</p>
+          <table>
+            <thead><tr><th>code</th><th>concept</th></tr></thead>
+            <tbody>
+              <tr><td><code>isatty(STDIN_FILENO)</code></td><td>refuse to run if stdin is not a terminal</td></tr>
+              <tr><td><code>atexit(editorAtExit)</code></td><td>restore the terminal on normal exit</td></tr>
+              <tr><td><code>tcgetattr(fd, &amp;orig_termios)</code></td><td>save the original settings</td></tr>
+              <tr><td><code>c_iflag &amp;= ~(BRKINT, ICRNL, INPCK, ISTRIP, IXON)</code></td><td>disable input translation and flow control</td></tr>
+              <tr><td><code>c_oflag &amp;= ~OPOST</code></td><td>disable output postprocessing</td></tr>
+              <tr><td>set <code>CS8</code> in <code>c_cflag</code></td><td>8-bit characters</td></tr>
+              <tr><td><code>c_lflag &amp;= ~(ECHO, ICANON, IEXTEN, ISIG)</code></td><td>no echo, no line mode, no Ctrl-C/Ctrl-Z signals</td></tr>
+              <tr><td><code>c_cc[VMIN] = 0; c_cc[VTIME] = 1;</code></td><td>read returns each byte or after a 100 ms timeout</td></tr>
+              <tr><td><code>tcsetattr(fd, TCSAFLUSH, &amp;raw)</code></td><td>switch to raw mode</td></tr>
+              <tr><td><code>read(fd, &amp;c, 1)</code> + escape parser</td><td>read keys byte by byte; decode arrow/function keys</td></tr>
+              <tr><td><code>ioctl(1, TIOCGWINSZ, &amp;ws)</code></td><td>get rows/cols; ANSI fallback query if it fails</td></tr>
+              <tr><td><code>signal(SIGWINCH, handleSigWinCh)</code></td><td>re-query size and redraw on resize</td></tr>
+              <tr><td><code>write(STDOUT_FILENO, ...)</code></td><td>emit the editor’s output buffer directly</td></tr>
+            </tbody>
+          </table>
+          <div class="callout green"><p><strong>Takeaway:</strong> a full-screen terminal program must save <code>termios</code>, switch to raw/noncanonical mode, restore it via <code>atexit</code>, read byte by byte with <code>VMIN</code>/<code>VTIME</code>, and handle <code>SIGWINCH</code>.</p></div>
+        </details>
+      </section>
+
+      <section class="module" id="threads">
+        <h2><span class="badge green">06</span> Threads &amp; synchronization (also in the final)</h2>
+        <p class="sub">The final reuses threads: sleepsort, a taxi semaphore, mutex trylock. Know these cold.</p>
+
+        <table>
+          <thead><tr><th>shared by all threads</th><th>private per thread</th></tr></thead>
+          <tbody>
+            <tr><td>globals, heap, file descriptors, signal handlers, PID, cwd</td><td>stack, registers, thread ID, <code>errno</code>, signal mask</td></tr>
+          </tbody>
+        </table>
+        <pre><code>void *start(void *arg) {
+    int n = *((int *)arg);
+    int *res = malloc(sizeof(int));
+    *res = n * 2;
+    return res;
+}
+pthread_t t;
+int x = 3;
+pthread_create(&amp;t, NULL, start, &amp;x);
+void *ret;
+pthread_join(t, &amp;ret);
+int y = *((int *)ret);</code></pre>
+        <p class="small">Pass one heap value per thread when the argument must outlive the loop. Return a heap pointer if the result must outlive the thread. <code>return 0</code> from <code>main</code> kills all threads; use <code>pthread_exit(NULL)</code> if detached threads still run.</p>
+
+        <h3>sleepsort (past final)</h3>
+        <pre><code>void *start(void *arg) {
+    int n = *((int *)arg);
+    sleep(n);
+    printf("%d\n", n);
+    free(arg);
+    return NULL;
+}
+
+int main(int argc, char *argv[]) {
+    for (int i = 1; i &lt; argc; i++) {
+        int *n = malloc(sizeof(int));
+        *n = atoi(argv[i]);
+        pthread_t t;
+        pthread_create(&amp;t, NULL, start, n);
+        pthread_detach(t);
+    }
+    pthread_exit(NULL);      /* keep main alive */
+}</code></pre>
+
+        <h3>Mutex and condition variable</h3>
+        <pre><code>pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t not_full  = PTHREAD_COND_INITIALIZER;
+pthread_cond_t not_empty = PTHREAD_COND_INITIALIZER;
+
+/* producer */                    /* consumer */
+lock(&amp;m);                         lock(&amp;m);
+while (stock == MAX)              while (stock == 0)
+    wait(&amp;not_full, &amp;m);              wait(&amp;not_empty, &amp;m);
+stock++;                          stock--;
+signal(&amp;not_empty);               signal(&amp;not_full);
+unlock(&amp;m);                       unlock(&amp;m);</code></pre>
+        <p class="small"><code>pthread_cond_wait</code> atomically releases the mutex and reacquires it on wake-up. Use <code>while</code> (spurious wake-ups). Signal the other condition. <code>pthread_mutex_trylock</code> returns <code>EBUSY</code> instead of deadlocking on a recursive attempt.</p>
+
+        <h3>Taxi semaphore (past final)</h3>
+        <pre><code>sem_t seats;
+
+void *person(void *arg) {
+    if (sem_trywait(&amp;seats) == 0)
+        printf("got in!\n");
+    else
+        printf("too late\n");
+    return NULL;
+}
+
+int main(void) {
+    sem_init(&amp;seats, 0, 3);
+    pthread_t t[7];
+    for (int i = 0; i &lt; 7; i++)
+        pthread_create(&amp;t[i], NULL, person, NULL);
+    for (int i = 0; i &lt; 7; i++)
+        pthread_join(t[i], NULL);
+    sem_destroy(&amp;seats);
+}</code></pre>
+        <div class="callout green"><p><strong>Exactly 3:</strong> <code>sem_trywait</code> is non-blocking; the first three decrement 3→0 and print “got in”, the rest fail and print “too late”. Do not <code>sem_post</code> — the seats stay taken. <code>sem_wait</code> would block the other four instead.</p></div>
+      </section>
+
+      <section class="module" id="m14">
+        <h2><span class="badge">14</span> Embedded I/O (outlook)</h2>
+        <p class="sub">Raspberry Pi GPIO and UART. Lower exam weight, but the “device as file” idea is system programming.</p>
+        <pre><code>/* GPIO */
+#include &lt;wiringPi.h&gt;
+wiringPiSetup();
+pinMode(0, OUTPUT);
+while (1) {
+    digitalWrite(0, HIGH); delay(500);
+    digitalWrite(0, LOW);  delay(500);
+}
+
+/* UART / GPS */
+#include &lt;wiringSerial.h&gt;
+int fd = serialOpen("/dev/serial0", 9600);
+int ch = serialGetchar(fd);
+while (ch != -1) { putchar(ch); ch = serialGetchar(fd); }</code></pre>
+        <p class="small">Wire GPS VCC to <strong>3.3 V</strong>, cross TX/RX, common GND; enable UART and disable the serial console with <code>raspi-config</code>. Compile with <code>-lwiringPi</code>; GPIO often needs root. Other models: sysfs, <code>ioctl</code>, <code>mmap</code>, <code>select</code>/<code>poll</code>, SPI, I2C, PWM.</p>
+      </section>
+
+      <section class="module" id="exam">
+        <h2><span class="badge amber">Exam</span> Assessment II guide</h2>
+        <div class="callout amber">
+          <p><strong>Format:</strong> 90 points, ~10 pages, written on the sheets. <strong>Allowed:</strong> one A4 page, handwritten summary. No slides, books, computer, phone, communication or AI.</p>
+          <p><strong>Programming:</strong> signatures are given, includes/error handling omitted. Write one short <em>Idee</em> sentence, then the code.</p>
+          <p><strong>Multiple response:</strong> +1 / −1 per answer, 0 if blank, never below 0 per question. If unsure, leave blank.</p>
+        </div>
+
+        <h3>Answer template</h3>
+        <pre><code>Idee: Create a pipe, fork, close unused ends; parent writes the word and
+      closes the write end; child reads until EOF and writes to stdout.
+Code:
+      int fds[2]; pipe(fds);
+      pid_t p = fork();
+      if (p == 0) { close(fds[1]); ... exit(0); }
+      close(fds[0]); write(fds[1], w, strlen(w)); close(fds[1]); wait(NULL);</code></pre>
+
+        <h3>What to practice until automatic</h3>
+        <div class="grid">
+          <div class="card"><h4>Pipe</h4><p>parent→child word; EOF barrier; <code>ls | wc -l</code></p></div>
+          <div class="card"><h4>FIFO</h4><p>writer/reader; open blocking; byte stream</p></div>
+          <div class="card"><h4>Socket</h4><p>stream echo; UNIX datagram echo; HTTP client/server</p></div>
+          <div class="card"><h4>POSIX IPC</h4><p>mq send/recv; sem parking; shm write/read</p></div>
+          <div class="card"><h4>Time</h4><p>tomorrow; <code>strftime</code>; real/user/sys</p></div>
+          <div class="card"><h4>Threads</h4><p>sleepsort; taxi trywait; mutex/cond</p></div>
+        </div>
+
+        <details>
+          <summary>System-interaction questions (quick answers)</summary>
+          <table>
+            <thead><tr><th>question</th><th>one-line answer</th></tr></thead>
+            <tbody>
+              <tr><td>What does <code>read()</code> do on an empty pipe?</td><td>blocks until data arrives or all write ends close</td></tr>
+              <tr><td>Why does closing the write end produce EOF?</td><td>the kernel counts open write descriptors; at zero, <code>read</code> returns 0</td></tr>
+              <tr><td>What does <code>fork()</code> copy and what is shared?</td><td>address space is copy-on-write; fds are duplicated and share the open file description/offset</td></tr>
+              <tr><td>What does <code>exec()</code> replace?</td><td>text, data, heap, stack; open fds stay open unless <code>O_CLOEXEC</code></td></tr>
+              <tr><td>What does <code>wait()</code> return?</td><td>PID and status of a terminated child; <code>-1</code>/<code>ECHILD</code> when no child is left</td></tr>
+              <tr><td>What does <code>accept()</code> return?</td><td>a new connected fd; the listening fd stays open</td></tr>
+              <tr><td>Why <code>unlink()</code> before <code>bind()</code>?</td><td>stale path → <code>EADDRINUSE</code></td></tr>
+              <tr><td>Why <code>htons()</code>?</td><td>network byte order is big-endian; the host may be little-endian</td></tr>
+              <tr><td>What does <code>recvfrom()</code> add?</td><td>the sender's address, needed for <code>sendto()</code></td></tr>
+              <tr><td>What does <code>mq_send()</code> do when full?</td><td>blocks (or <code>EAGAIN</code> with <code>O_NONBLOCK</code>)</td></tr>
+              <tr><td>Why does <code>sem_wait()</code> block?</td><td>the value is 0; <code>sem_post()</code> increments and wakes a waiter</td></tr>
+              <tr><td>What does <code>MAP_SHARED</code> change?</td><td>same physical pages; writes are visible to other mappers</td></tr>
+              <tr><td>Why <code>ftruncate()</code> after <code>shm_open()</code>?</td><td>a new shared-memory object has size 0</td></tr>
+              <tr><td>What does <code>mktime()</code> do?</td><td>normalizes fields, fills <code>tm_wday</code>/<code>tm_yday</code>, returns <code>time_t</code></td></tr>
+              <tr><td>Why can two <code>ctime()</code> results overwrite?</td><td>it returns a pointer to a reused static buffer</td></tr>
+              <tr><td>What does the line discipline do?</td><td>input editing, echo, signal chars, output postprocessing</td></tr>
+              <tr><td>What is a PTY?</td><td>a master/subordinate pair with a line discipline; user-space emulation</td></tr>
+              <tr><td>What does <code>times()</code> measure?</td><td>CPU ticks; children's times are in <code>tms_cutime</code>/<code>cstime</code> after <code>wait</code></td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <section class="module" id="checklist">
+        <h2><span class="badge green">✓</span> Checklist — lines the corrector looks for</h2>
+        <div class="two">
+          <div>
+            <h3>Pipes / FIFOs</h3>
+            <ul class="tight">
+              <li><code>pipe(fds)</code>, <code>fork()</code></li>
+              <li>close unused end in <strong>both</strong> processes</li>
+              <li>write <code>strlen(s)</code>, not <code>+1</code></li>
+              <li>close write end to send EOF</li>
+              <li>read until 0 / loop</li>
+              <li><code>mkfifo</code>, correct open direction</li>
+            </ul>
+            <h3>Sockets</h3>
+            <ul class="tight">
+              <li><code>socket(domain, type, 0)</code></li>
+              <li>fill + zero the <code>sockaddr</code></li>
+              <li><code>unlink</code> UNIX path before <code>bind</code></li>
+              <li><code>htons(port)</code>, <code>inet_pton</code></li>
+              <li><code>bind → listen → accept</code></li>
+              <li>datagram: <code>recvfrom</code> source + <code>sendto</code> reply</li>
+              <li>HTTP: <code>\r\n</code>, blank line, <code>Host</code>, <code>Content-Length</code></li>
+            </ul>
+            <h3>POSIX IPC</h3>
+            <ul class="tight">
+              <li><code>mq_attr</code> zeroed, <code>mq_maxmsg</code>/<code>mq_msgsize</code></li>
+              <li><code>mq_send</code> length + priority</li>
+              <li><code>sem_init</code>/<code>sem_open</code> with value; <code>wait</code>/<code>post</code></li>
+              <li><code>SEM_FAILED</code>, not <code>NULL</code></li>
+              <li><code>shm_open</code>, <code>ftruncate</code>, <code>MAP_SHARED</code></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Time</h3>
+            <ul class="tight">
+              <li><code>time(NULL)</code>, <code>localtime</code>/<code>gmtime</code>, <code>mktime</code></li>
+              <li>reset h/m/s, <code>tm_mday += 1</code>, <code>tm_isdst = -1</code></li>
+              <li><code>ctime</code>/<code>asctime</code>/<code>strftime</code>, buffer + NUL</li>
+              <li><code>times()</code> deltas, <code>sysconf(_SC_CLK_TCK)</code></li>
+              <li>real vs user vs sys explanation</li>
+            </ul>
+            <h3>Threads</h3>
+            <ul class="tight">
+              <li><code>pthread_create(&amp;t, NULL, start, arg)</code></li>
+              <li>one heap value per thread argument</li>
+              <li><code>join</code> or <code>detach</code>; <code>pthread_exit</code> in main</li>
+              <li><code>sem_trywait</code> for “too late”, <code>sem_wait</code> for blocking</li>
+              <li><code>while</code> around <code>pthread_cond_wait</code></li>
+            </ul>
+            <h3>Terminals</h3>
+            <ul class="tight">
+              <li><code>tcgetattr</code> → modify → <code>tcsetattr</code> → restore</li>
+              <li><code>~ECHO</code>, <code>~ICANON</code>, <code>ISIG</code></li>
+              <li><code>VMIN</code>/<code>VTIME</code></li>
+              <li><code>isatty</code>/<code>ttyname</code></li>
+              <li>curses <code>initscr</code>/<code>refresh</code>/<code>getch</code>/<code>endwin</code></li>
+              <li>PTY master/subordinate, one each</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="module" id="mistakes">
+        <h2><span class="badge red">!</span> Top mistakes that cost easy points</h2>
+        <ol class="tight">
+          <li>Forgetting to close the pipe write end → read blocks forever.</li>
+          <li>Writing <code>strlen(s)+1</code> → sends the NUL.</li>
+          <li>Forgetting <code>htons</code> → wrong port.</li>
+          <li>Binding a UNIX path without <code>unlink</code> → <code>EADDRINUSE</code>.</li>
+          <li><code>sem_wait</code> instead of <code>sem_trywait</code> for “too late”.</li>
+          <li>Comparing <code>sem_open</code> to <code>NULL</code> instead of <code>SEM_FAILED</code>.</li>
+          <li>Forgetting <code>ftruncate</code> before shared memory.</li>
+          <li><code>MAP_PRIVATE</code> instead of <code>MAP_SHARED</code>.</li>
+          <li>Returning from <code>main</code> with detached threads → incomplete output.</li>
+          <li>Not resetting <code>tm_hour/min/sec</code> in a midnight task.</li>
+          <li><code>%s</code> on <code>read()</code> data without NUL.</li>
+          <li><code>ttyname</code> NULL printed with <code>%s</code>.</li>
+          <li>One <code>wait()</code> for several children.</li>
+          <li>Not writing the <em>Idee</em> → losing sketch points.</li>
+        </ol>
+        <div class="callout red"><p><strong>Final 5 minutes:</strong> semicolons, NULL terminators, return values, every opened fd closed, every child waited for.</p></div>
+      </section>
+
+      <section class="module" id="examples">
+        <h2><span class="badge">C</span> Example files</h2>
+        <p class="sub">The teacher's in-class examples, cleaned up so they compile. Open them from the <code>study/</code> folder.</p>
+        <table>
+          <thead><tr><th>File</th><th>What it shows</th></tr></thead>
+          <tbody>
+            <tr><td><a href="examples/08_pipe.c">examples/08_pipe.c</a></td><td>child → parent “hello”, close → EOF</td></tr>
+            <tr><td><a href="examples/08_sync.c">examples/08_sync.c</a></td><td>10 children, pipe EOF barrier, <code>wait</code></td></tr>
+            <tr><td><a href="examples/08_shell.c">examples/08_shell.c</a></td><td><code>dup2</code> + <code>execv</code> pipeline</td></tr>
+            <tr><td><a href="examples/09_stream_server_un.c">examples/09_stream_server_un.c</a></td><td>UNIX stream echo server</td></tr>
+            <tr><td><a href="examples/09_stream_client_un.c">examples/09_stream_client_un.c</a></td><td>matching UNIX stream client</td></tr>
+            <tr><td><a href="examples/09_stream_server_in.c">examples/09_stream_server_in.c</a></td><td>IPv4/TCP echo server</td></tr>
+            <tr><td><a href="examples/09_http_client_in.c">examples/09_http_client_in.c</a></td><td>raw HTTP request over TCP</td></tr>
+            <tr><td><a href="examples/09_unix_dgram_echo.c">examples/09_unix_dgram_echo.c</a></td><td>model: UNIX datagram echo at <code>/echo</code></td></tr>
+            <tr><td><a href="examples/10_mq_open.c">examples/10_mq_open.c</a></td><td>create <code>/mq</code></td></tr>
+            <tr><td><a href="examples/10_mq_send.c">examples/10_mq_send.c</a></td><td>send with priority</td></tr>
+            <tr><td><a href="examples/10_mq_recv.c">examples/10_mq_recv.c</a></td><td>receive + print</td></tr>
+            <tr><td><a href="examples/10_sem.c">examples/10_sem.c</a></td><td>threads + unnamed semaphore parking</td></tr>
+            <tr><td><a href="examples/10_semproc.c">examples/10_semproc.c</a></td><td>processes + named semaphore</td></tr>
+            <tr><td><a href="examples/10_parking.c">examples/10_parking.c</a> / <a href="examples/10_car.c">10_car.c</a></td><td>create / attach to <code>/sem</code></td></tr>
+            <tr><td><a href="examples/10_shmw.c">examples/10_shmw.c</a> / <a href="examples/10_shmr.c">10_shmr.c</a></td><td>write / read <code>/shm</code></td></tr>
+            <tr><td><a href="examples/11_time.c">examples/11_time.c</a></td><td>two <code>ctime</code> timestamps</td></tr>
+            <tr><td><a href="examples/11_tm.c">examples/11_tm.c</a></td><td>UTC vs local <code>struct tm</code></td></tr>
+            <tr><td><a href="examples/11_mk.c">examples/11_mk.c</a></td><td><code>mktime</code> normalization (+180 min)</td></tr>
+            <tr><td><a href="examples/11_strf.c">examples/11_strf.c</a></td><td>ISO 8601 <code>strftime</code></td></tr>
+            <tr><td><a href="examples/11_times.c">examples/11_times.c</a></td><td>real/user/sys of a busy loop</td></tr>
+            <tr><td><a href="examples/11_alarm.c">examples/11_alarm.c</a></td><td><code>alarm</code> + <code>pause</code></td></tr>
+          </tbody>
+        </table>
+        <p class="small">Curses and GPIO examples live in the module folders: <code>12/color.c</code>, <code>12/curses.c</code>, <code>12/psax.c</code>, <code>12/tty_id.c</code>, <code>14/blink.c</code>, <code>14/gps.c</code>.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="empty">No section matches your search.</div>
+
+<button id="top" title="Back to top" aria-label="Back to top">↑</button>
+
+<footer>
+  <div class="wrap">
+    <p><strong>syspr study pack</strong> · based on the public <a href="https://github.com/tamberg/fhnw-syspr">tamberg/fhnw-syspr</a> course material and the in-class examples. Personal exam/result not included.</p>
+    <p>Full notes: <a href="SUMMARY.md">SUMMARY.md</a> · <a href="FILE-INDEX.md">FILE-INDEX.md</a> · <a href="00-07-foundations.md">00–07 foundations</a> · <a href="08-pipes.md">08 pipes</a> · <a href="09-sockets.md">09 sockets</a> · <a href="10-posix-ipc.md">10 POSIX IPC</a> · <a href="11-time.md">11 time</a> · <a href="12-terminals.md">12 terminals</a> · <a href="14-embedded-io.md">14 embedded</a> · <a href="assessment-2-guide.md">exam guide</a></p>
+    <p>Use <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">P</kbd> to print or save as PDF. The print layout keeps all sections visible.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var search = document.getElementById('search');
+  var modules = Array.prototype.slice.call(document.querySelectorAll('.module'));
+  var empty = document.getElementById('empty');
+
+  search.addEventListener('input', function () {
+    var q = search.value.trim().toLowerCase();
+    var hits = 0;
+    modules.forEach(function (m) {
+      var hit = !q || m.textContent.toLowerCase().indexOf(q) !== -1;
+      m.hidden = !hit;
+      if (hit) hits++;
+    });
+    empty.style.display = hits ? 'none' : 'block';
+  });
+
+  document.getElementById('print').addEventListener('click', function () {
+    window.print();
+  });
+
+  var top = document.getElementById('top');
+  window.addEventListener('scroll', function () {
+    top.classList.toggle('show', window.scrollY > 500);
+  }, { passive: true });
+  top.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var byId = {};
+  links.forEach(function (l) { byId[l.getAttribute('href').slice(1)] = l; });
+
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (l) { l.classList.remove('active'); });
+        var l = byId[e.target.id];
+        if (l) l.classList.add('active');
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+    modules.forEach(function (m) { obs.observe(m); });
+  }
+})();
+</script>
+
+<script>
+(function () {
+  var KEYWORDS = new Set(("auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while _Bool _Complex _Imaginary").split(" "));
+  var TYPES = new Set(("bool size_t ssize_t off_t pid_t clock_t time_t mqd_t sem_t pthread_t pthread_mutex_t pthread_cond_t pthread_attr_t FILE DIR sockaddr sockaddr_un sockaddr_in in_addr in_port_t sa_family_t socklen_t mode_t tcflag_t cc_t speed_t uint8_t uint16_t uint32_t uint64_t int8_t int16_t int32_t int64_t").split(" "));
+  var LITERALS = new Set(["NULL", "true", "false"]);
+  var CONST_RE = /^[A-Z][A-Z0-9_]+$/;
+
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function span(cls, text) {
+    return '<span class="' + cls + '">' + esc(text) + '</span>';
+  }
+  function highlight(code) {
+    var out = "", i = 0, n = code.length;
+    while (i < n) {
+      var ch = code[i];
+      if (ch === "#" && (i === 0 || code[i - 1] === "\n")) {
+        var j = code.indexOf("\n", i);
+        if (j === -1) j = n;
+        out += span("tok-pre", code.slice(i, j));
+        i = j;
+        continue;
+      }
+      if (ch === "/" && code[i + 1] === "*") {
+        var j = code.indexOf("*/", i + 2);
+        j = j === -1 ? n : j + 2;
+        out += span("tok-com", code.slice(i, j));
+        i = j;
+        continue;
+      }
+      if (ch === "/" && code[i + 1] === "/") {
+        var j = code.indexOf("\n", i);
+        if (j === -1) j = n;
+        out += span("tok-com", code.slice(i, j));
+        i = j;
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        var quote = ch, j = i + 1;
+        while (j < n) {
+          if (code[j] === "\\") { j += 2; continue; }
+          if (code[j] === quote) { j++; break; }
+          j++;
+        }
+        out += span("tok-str", code.slice(i, j));
+        i = j;
+        continue;
+      }
+      if (/[0-9]/.test(ch) || (ch === "." && /[0-9]/.test(code[i + 1] || ""))) {
+        var m = code.slice(i).match(/^(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d*)?(?:[eE][+-]?\d+)?[uUlLfF]*)/);
+        if (m) { out += span("tok-num", m[0]); i += m[0].length; continue; }
+      }
+      if (/[A-Za-z_]/.test(ch)) {
+        var m = code.slice(i).match(/^[A-Za-z_][A-Za-z0-9_]*/);
+        var word = m[0], j = i + word.length, k = j;
+        while (k < n && /\s/.test(code[k])) k++;
+        var isCall = code[k] === "(";
+        var cls = null;
+        if (KEYWORDS.has(word)) cls = "tok-key";
+        else if (TYPES.has(word)) cls = "tok-type";
+        else if (LITERALS.has(word)) cls = "tok-const";
+        else if (CONST_RE.test(word)) cls = "tok-const";
+        else if (isCall) cls = "tok-fn";
+        out += cls ? span(cls, word) : esc(word);
+        i = j;
+        continue;
+      }
+      out += esc(ch);
+      i++;
+    }
+    return out;
+  }
+  document.querySelectorAll("pre code").forEach(function (code) {
+    if (code.dataset.highlighted === "1") return;
+    code.innerHTML = highlight(code.textContent);
+    code.dataset.highlighted = "1";
+  });
+})();
+</script>
+
+</body>
+</html>

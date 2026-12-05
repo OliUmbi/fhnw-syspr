@@ -1,0 +1,6 @@
+# Build artifacts in this folder
+*
+!*.c
+!Makefile
+!README.md
+!.gitignore
